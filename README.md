@@ -33,3 +33,7 @@ pwsh -File .\build.ps1
 ```
 
 它只做一件事：把上级目录的 `电路实验室.html` 复制一份并插入 manifest / 图标 / Service Worker 注册标签，所以功能永远以主文件为唯一来源。
+
+## 线上地址
+
+https://david20120323.github.io/circuit-board/

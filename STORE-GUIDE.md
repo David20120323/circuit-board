@@ -54,7 +54,7 @@ cd "C:\Users\David\Doubao\chats\2026-11-28\new-chat-1\电路画板-上架包"
 git init -b main
 git add .
 git commit -m "电路画板 PWA first release"
-git remote add origin https://github.com/<你的用户名>/circuit-board.git
+git remote add origin https://github.com/David20120323/circuit-board.git
 git push -u origin main
 ```
 
@@ -67,13 +67,13 @@ git push -u origin main
 3. 等 1–2 分钟，页面顶部出现网址，形如：
 
 ```
-https://<用户名>.github.io/circuit-board/
+https://david20120323.github.io/circuit-board/
 ```
 
 **打开验证**：页面正常显示「电路画板」；Edge 地址栏右侧出现 ⊕「安装」图标，说明 PWA 合格。
 （若没出现，等几分钟或按 Ctrl+F5；`manifest.webmanifest` 和 `sw.js` 能直接访问到才是关键。）
 
-> 想用自动发布：Settings → Pages → Source 选 `GitHub Actions`，`.github\workflows\pages.yml` 就会在每次 push 后自动部署。两种方式二选一。
+> 仓库已用「分支发布」配置完成，不需要 workflow 文件。
 
 ---
 
@@ -121,7 +121,7 @@ https://<用户名>.github.io/circuit-board/
 |---|---|
 | 程序包 | 上传 PWABuilder 给的 `.msix`；系统会自动读取版本号、架构（x64/arm64） |
 | 商店列表 | 显示名称、简短描述（≤200 字）、详细描述；分类选 **教育**；至少 1 张截图（用 `store\screenshot-1.png`，1440×900 合格），建议再传 `screenshot-2.png` |
-| 隐私政策 URL | `https://<用户名>.github.io/circuit-board/privacy.html` |
+| 隐私政策 URL | `https://david20120323.github.io/circuit-board/privacy.html` |
 | 年龄分级 | 填问卷，全部选"否"，最终应是 3+ |
 | 定价与可用性 | 免费；市场至少勾选中国 + 美国（可全选） |
 | 属性 | 类别 Education；系统要求可选 "Windows 10 版本 1809 或更高" |
