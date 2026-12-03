@@ -3122,3 +3122,17 @@ setTimeout(resize, 60);
 </script>
 </body>
 </html>
+
+<!-- WCO 标题栏 -->
+<style>
+#wco-bar{position:fixed;top:0;left:0;right:0;height:env(titlebar-area-height,0px);display:none;
+ background:#3a56d4;align-items:center;gap:8px;padding:0 14px;color:#fff;
+ font:600 13px/1 system-ui,-apple-system,"Microsoft YaHei",sans-serif;
+ z-index:99999;-webkit-app-region:drag;app-region:drag;user-select:none}
+#wco-bar img{width:16px;height:16px;border-radius:3px}
+@media (display-mode: window-controls-overlay){
+  #wco-bar{display:flex}
+  body{padding-top:env(titlebar-area-height,0px)}
+}
+</style>
+<div id="wco-bar"><img src="./icon-192.png" alt=""><span>电路画板</span></div>
