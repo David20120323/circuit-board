@@ -1,5 +1,5 @@
-/* 电路画板 Service Worker：外壳离线可用，页面优先走网络保证取到最新版 */
-const CACHE = 'dianlu-board-v1';
+/* 物理电磁学实验室 Service Worker：外壳离线可用，页面优先走网络保证取到最新版 */
+const CACHE = 'dianlu-board-v2';
 const ASSETS = [
   './',
   './index.html',

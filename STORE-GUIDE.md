@@ -70,7 +70,7 @@ git push -u origin main
 https://david20120323.github.io/circuit-board/
 ```
 
-**打开验证**：页面正常显示「电路画板」；Edge 地址栏右侧出现 ⊕「安装」图标，说明 PWA 合格。
+**打开验证**：页面正常显示「物理电磁学实验室」；Edge 地址栏右侧出现 ⊕「安装」图标，说明 PWA 合格。
 （若没出现，等几分钟或按 Ctrl+F5；`manifest.webmanifest` 和 `sw.js` 能直接访问到才是关键。）
 
 > 仓库已用「分支发布」配置完成，不需要 workflow 文件。
@@ -111,7 +111,7 @@ https://david20120323.github.io/circuit-board/
 ### 4.2 创建应用 + 预留名称
 
 1. Partner Center → **应用和游戏 → 新建产品 → MSIX 或 PWA 应用**。
-2. 预留名称：`电路画板`（若被占用，试 `电路画板 · 初中物理`）。
+2. 预留名称：`物理电磁学实验室`（若被占用，试 `物理电磁学实验室 · 初中物理`）。
 3. 进入产品页 → **产品管理 → 产品标识**，把 Package ID / Publisher ID / Publisher Display Name **原样抄到 PWABuilder**（区分大小写，错一个字符安装会失败）。
 4. 回 PWABuilder 生成 MSIX，下载。
 

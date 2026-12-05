@@ -1,4 +1,4 @@
-# 把「电路画板」主文件打成可发布的 PWA（生成 index.html）
+# 把「物理电磁学实验室」主文件打成可发布的 PWA（生成 index.html）
 # 用法：在本文件夹里执行  pwsh -File .\build.ps1
 #     或指定源文件          pwsh -File .\build.ps1 -Source "D:\某处\电路实验室.html"
 param(
@@ -17,9 +17,9 @@ $html = Get-Content -LiteralPath $Source -Raw
 $inject = @'
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#3a56d4">
-<meta name="application-name" content="电路画板">
+<meta name="application-name" content="物理电磁学实验室">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="电路画板">
+<meta name="apple-mobile-web-app-title" content="电磁学实验室">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {

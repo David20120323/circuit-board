@@ -1,7 +1,7 @@
 {
-  "name": "电路画板 · 初中物理电路实验室",
-  "short_name": "电路画板",
-  "description": "初中物理电学画板：自由连线搭串并联电路，实时看电压电流功率与分压分流，能模拟电阻丝熔断、电池耗尽，内置公式与实验方法。",
+  "name": "物理电磁学实验室",
+  "short_name": "电磁学实验室",
+  "description": "初中物理电学与电磁学实验画板：自由连线搭串并联电路，实时读取电压、电流、电阻、电功率、电能与分压分流；内置做题反推、家庭配电规范接线、磁铁与通电螺线管磁场演示；支持电表多量程偏转、短路过载与熔断告警、元件拖动旋转、电路保存与离线使用。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -21,7 +21,9 @@
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
-    { "src": "screenshot-1.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "实物模式：自由连线搭串并联，实时显示每个元件的工作状态" },
-    { "src": "screenshot-2.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "电路图模式：同一电路的符号表示，可一键切换对照" }
+    { "src": "screenshot-1.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "实物连接：自由连线搭串并联，实时显示每个元件的工作状态" },
+    { "src": "screenshot-2.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "电路图：同一电路的符号表示，可与实物图一键对照" },
+    { "src": "screenshot-3.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "家庭电路：火线、零线、地线规范接线，三孔插座与开关灯泡示范" },
+    { "src": "screenshot-4.png", "sizes": "1440x900", "type": "image/png", "form_factor": "wide", "label": "电磁学画板：条形/蹄形磁铁、通电螺线管与小磁针，观察磁场指向" }
   ]
 }
