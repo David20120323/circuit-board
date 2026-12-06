@@ -2668,6 +2668,14 @@ function solveReadings(comps, wires){
     const a = nodeOf(c.id + '#0'), b = nodeOf(c.id + '#1');
     nodes[c.id] = [a, b];
     if(c.type === 'voltmeter') return;
+    if(c.type === 'switch2'){
+      if(c.burned) return;
+      const selT = c.throw ? '#2' : '#1';
+      const a2 = nodeOf(c.id + '#0'), b2 = nodeOf(c.id + selT);
+      nodes[c.id] = [a2, b2];
+      br.push({a: a2, b: b2, g: 1 / R_SW, c});
+      return;
+    }
     if(c.type === 'rheostat' && !c.burned){
       rheoSegs(c).forEach(sg=>{
         br.push({a: nodeOf(sg.a), b: nodeOf(sg.b), g: 1 / sg.R, c, part:true});
@@ -2691,7 +2699,7 @@ function solveReadings(comps, wires){
       R = Math.max(0.05, loadR(c) || 1);
     }
     else if(c.type === 'ammeter') R = R_AMM;
-    else if(c.type === 'switch' || c.type === 'switch2' || c.type === 'knife') R = R_SW;
+    else if(c.type === 'switch' || c.type === 'knife') R = R_SW;
     else if(c.type === 'energymeter') R = R_AMM;
     else if(c.type === 'resistor') R = Math.max(0.05, +(c.resistance ?? 10));
     else if(c.type === 'heatwire') R = Math.max(0.05, +(c.resistance ?? 5));
@@ -2801,8 +2809,15 @@ function analyze(){
     if(c.type === 'voltmeter') return;
     if((c.type === 'switch' || c.type === 'knife') && c.open) return;
     if(c.burned) return;             // 烧毁 = 断路
-    const segs = (c.type === 'rheostat' && termsOf(c).length > 2)
-      ? rheoSegs(c) : [{a:c.id + '#0', b:c.id + '#1'}];
+    let segs;
+    if(c.type === 'rheostat' && termsOf(c).length > 2){
+      segs = rheoSegs(c);
+    } else if(c.type === 'switch2'){
+      const selT = c.throw ? '#2' : '#1';
+      segs = [{a:c.id + '#0', b:c.id + selT}];
+    } else {
+      segs = [{a:c.id + '#0', b:c.id + '#1'}];
+    }
     const list = [];
     segs.forEach(sg=>{
       const u = find(sg.a), v = find(sg.b);
@@ -2893,6 +2908,13 @@ function analyze(){
   state.wires.forEach(w=>{ usedT[w.a] = 1; usedT[w.b] = 1; });
   const dangling = [];
   comps.forEach(c=>{
+    if(c.type === 'switch2'){
+      // 未被选中的那个掷端悬空属正常，只检查刀与选中掷是否接线
+      const freeIdx = c.throw ? 1 : 2;
+      const miss = termsOf(c).filter((t, i)=> i !== freeIdx && !usedT[c.id + '#' + i]).length;
+      if(miss) dangling.push({id:c.id, name:DEF[c.type].name, n:miss});
+      return;
+    }
     const n = termsOf(c).filter((t, i) => !usedT[c.id + '#' + i]).length;
     // 滑动变阻器有 4 个接线柱，正常也只接 2 个，只有全空着才算问题
     if(c.type === 'rheostat' && n < 4) return;
@@ -2909,6 +2931,7 @@ function analyze(){
     state.wires.forEach(w => jo(w.a, w.b));
     comps.forEach(d=>{
       if(d === target || d.burned || d.type === 'voltmeter') return;
+      if(d.type === 'switch2'){ jo(d.id + '#0', d.id + (d.throw ? '#2' : '#1')); return; }
       jo(d.id + '#0', d.id + '#1');
     });
     return f(target.id + '#0') === f(target.id + '#1');
@@ -2956,8 +2979,12 @@ function homeConnectivity(){
   state.comps.forEach(c=>{
     const isSocket = HOME_SOCKETS.includes(c.type);
     const isSwitch = c.type === 'switch' || c.type === 'knife';
-    const closed = isSocket || (isSwitch && !c.open && !c.burned);
-    if(closed) jo(c.id+'#0', c.id+'#1');
+    if(isSocket || (isSwitch && !c.open && !c.burned)){
+      jo(c.id+'#0', c.id+'#1');
+    } else if(c.type === 'switch2' && !c.burned){
+      const selT = c.throw ? '#2' : '#1';
+      jo(c.id+'#0', c.id+selT);
+    }
   });
   const work = {};
   const L = find('rail:L'), N = find('rail:N');
