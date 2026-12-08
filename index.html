@@ -160,6 +160,7 @@
     font-size:12.5px;color:#5a6a8c;white-space:nowrap;transition:.18s;
   }
   .tw-item.on{background:#f1fdf5;border-color:#b9f0cc;color:#15803d}
+  .tw-item.filled{background:#eef4ff;border-color:#cdd9fb;color:#3b5bdb}
   .tw-item.bad{background:#fff1f2;border-color:#fecdd3;color:#be123c}
   .tw-item.bad .tw-dot{background:#e11d48;box-shadow:0 0 0 3px rgba(225,29,72,.2)}
   .tw-item.low{background:#fffbeb;border-color:#fde68a;color:#a16207}
@@ -171,8 +172,11 @@
   .tw-sel:focus{outline:none;border-color:#4c6ef5}
   .tw-pw{margin-left:5px;font-size:11px;padding:1px 5px;border-radius:5px;
     background:#eef4ff;color:#3b5bdb;font-variant-numeric:tabular-nums}
+  .tw-slide{margin-left:5px;font-size:11px;color:#64748b;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tw-range{width:72px;accent-color:#4c6ef5;cursor:pointer;margin-left:2px}
   .tw-dot{width:7px;height:7px;border-radius:50%;background:#cbd5e1;flex:none}
   .tw-item.on .tw-dot{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+  .tw-item.filled .tw-dot{background:#4c6ef5;box-shadow:0 0 0 3px rgba(76,110,245,.16)}
   .tw-name{font-weight:600}
   .tw-state{opacity:.72;font-size:11.5px}
   .tw-input{
@@ -486,7 +490,8 @@
     .brand p{display:none}
     .topbar{padding:8px 12px}
   }
-  @media (max-width:640px){
+  /* 窄屏 / 学生笔记本半屏（≤820px）：元件库改为顶部横向滚动，画布拿满宽度，避免被压成窄条 */
+  @media (max-width:820px){
     body{overflow:auto;height:auto;min-height:100dvh}
     .topbar{margin:10px;border-radius:14px;padding:8px 10px}
     .brand p{display:none}
@@ -498,9 +503,14 @@
     .lib-cat{flex:none;min-width:170px;margin-bottom:0}
     .lib-tip{display:none}
     .stage{height:auto}
-    .canvas-wrap{height:64vh;min-height:360px}
+    .canvas-wrap{height:62vh;min-height:340px}
     .status{position:static;margin-top:10px;pointer-events:auto}
     .viewctl{top:8px;right:8px}
+  }
+  /* 中等宽度（821–1080px）：侧栏略收窄，给画布多留空间 */
+  @media (min-width:821px) and (max-width:1080px){
+    .library{width:214px}
+    .board{gap:10px;padding:0 12px 12px}
   }
 
   /* ===== 主界面 / 我的电路图 ===== */
@@ -990,7 +1000,8 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
           <rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#grid)" pointer-events="none"/>
           <g id="scene"></g>
           <path id="pv" fill="none" stroke="#4c6ef5" stroke-width="3"
-                stroke-dasharray="9 7" stroke-linecap="round" opacity="0"/>
+                stroke-dasharray="9 7" stroke-linecap="round" opacity="0"
+                pointer-events="none"/>
         </g>
       </svg>
       <div class="fx-layer" id="fxLayer"></div>
@@ -3268,6 +3279,7 @@ function buildTower(){
   const el = document.getElementById('tower');
   if(document.activeElement && document.activeElement.classList &&
      (document.activeElement.classList.contains('tw-input') ||
+      document.activeElement.classList.contains('tw-range') ||
       document.activeElement.classList.contains('tw-sel'))) return;
 
   const res = lastRes;
@@ -3308,10 +3320,32 @@ function buildTower(){
       if(c.wsW != null) bits.push('W ' + c.wsW + ' J');
       if(c.wsT != null) bits.push('t ' + c.wsT + ' s');
       const has = bits.length > 0;
-      return `<div class="tw-item clickable ${has ? 'on' : ''}" data-info="${c.id}"
+      // 绿色只表示“真实接通并工作”；做题模式不跑电气求解，已录入数据用蓝色，避免把“填了数”误读成“灯亮/通电”。
+      const isSwitch = c.type === 'switch' || c.type === 'knife' || c.type === 'switch2';
+      const powered = HOME && (isSwitch ? (!c.open && !c.burned) : !!(res && res.work && res.work[c.id]));
+      let cls = has ? 'filled' : '';
+      let stateTxt = has ? bits.join('　') : '待录入';
+      if(HOME){
+        if(isSwitch){
+          stateTxt = (c.open ? '断开' : '闭合') + (has ? '　' + bits.join('　') : '');
+          cls = c.open ? (has ? 'filled' : '') : 'on';
+        } else if(c.burned){
+          cls = 'bad'; stateTxt = '已烧断' + (has ? '　' + bits.join('　') : '');
+        } else if(powered){
+          cls = 'on';
+          if(has) stateTxt = bits.join('　');
+        } else {
+          // 家庭模式：未接通的用电器明确标灰，不显示成绿色
+          stateTxt = (has ? bits.join('　') + '　' : '') + '未接通';
+          cls = has ? 'filled' : '';
+        }
+      } else if(powered){
+        cls = 'on';
+      }
+      return `<div class="tw-item clickable ${cls}" data-info="${c.id}"
                 title="单击填写该元件的物理量"><i class="tw-dot"></i>
                 <span class="tw-name">${DEF[c.type].name}</span>
-                <span class="tw-state">${has ? bits.join('　') : '待录入'}</span></div>`;
+                <span class="tw-state">${stateTxt}</span></div>`;
     }
 
     if(c.burned){
@@ -3347,10 +3381,12 @@ function buildTower(){
       if(c.type === 'resistor'){
         extra = `<input class="tw-input" data-comp="${c.id}" data-kind="res" type="number" min="0" max="999" step="1" value="${c.resistance}"><span class="tw-unit">Ω</span>`;
       } else if(c.type === 'rheostat'){
-        const s = Math.round((c.slide ?? 0.5) * 100);
+        const frac = Number.isFinite(c.slide) ? c.slide : 0.5;
+        const s = Math.round(frac * 100);
         st = `<span class="tw-st">${on ? '工作中' : '未接通'}</span>` +
-             ((POW_ON && on) ? `<span class="tw-pw">${pw.toFixed(2)} W</span>` : '');
-        extra = `<input class="tw-input" data-comp="${c.id}" data-kind="slide" type="number" min="0" max="100" step="5" value="${s}"><span class="tw-unit">%</span>`;
+             ((POW_ON && on) ? `<span class="tw-pw">${pw.toFixed(2)} W</span>` : '') +
+             `<span class="tw-slide">滑片 ${s}%</span>`;
+        extra = `<input class="tw-range" data-comp="${c.id}" data-kind="slide" type="range" min="0" max="100" step="5" value="${s}" aria-label="滑片位置">`;
       }
     }
     return `<div class="tw-item clickable ${cls}" data-info="${c.id}" title="单击查看该元件的电压、电流及分压分流情况"><i class="tw-dot"></i><span class="tw-name">${DEF[c.type].name}</span><span class="tw-state">${st}</span>${extra}</div>`;
@@ -3363,11 +3399,12 @@ function buildTower(){
       c.cap = sel.value;
       const capJ = BAT_CAP[c.cap].J;
       c.remain = Math.min(c.remain === undefined ? capJ : c.remain, capJ);
+      dirty = true;
       towerSig = ''; draw();
     });
   });
 
-  el.querySelectorAll('.tw-input').forEach(inp=>{
+  el.querySelectorAll('.tw-input, .tw-range').forEach(inp=>{
     inp.addEventListener('input', ()=>{
       const c = getComp(inp.dataset.comp);
       if(!c) return;
@@ -3387,6 +3424,7 @@ function buildTower(){
         }
         c.resistance = v;
       }
+      dirty = true; // 状态条上改电压/阻值/滑片，退出时同样提示保存
       scheduleDraw();
     });
     inp.addEventListener('keydown', ev=>{
@@ -3455,6 +3493,9 @@ function wsGroup(nodes, id){
 function deriveWs(c, target){
   const g = k => { const v = num(c[k]); return (v != null && v > 1e-9) ? v : null; };
   const U=g('wsU'), I=g('wsI'), R=g('wsR'), P=g('wsP'), W=g('wsW'), T=g('wsT');
+  // 电压表并联在被测两端，理想情况下不取电流；它的 I/R/P 不应由串并联规律反推，
+  // 否则会把并联支路的电流错误填进电压表（其示数只由两端电压决定）。
+  if(c.type === 'voltmeter' && (target === 'wsI' || target === 'wsR' || target === 'wsP')) return null;
   switch(target){
     case 'wsR':
       if(U&&I) return U/I;
@@ -3496,19 +3537,21 @@ function deriveWs(c, target){
     if(pu) return uv(pu);
   }
   if(target === 'wsI'){
+    // 电压表不取电流，既不能作为串联电流的来源，也不能计入并联支路电流之和
+    const currentBearing = d => d.type !== 'voltmeter';
     // 串联电路电流处处相等
-    const si = ser.find(d=> iv(d) != null);
+    const si = ser.find(d=> currentBearing(d) && iv(d) != null);
     if(si) return iv(si);
     // 并联：干路电流 = 各支路电流之和
     const dryAmm = par.find(d=> d.type === 'ammeter'); // 兄弟中的干路表
     if(c.type === 'ammeter'){
       // 本元件是电流表：与负载同接在两个节点之间即视为干路表，支路电流求和
-      const rest = par.filter(d=> d.type !== 'ammeter').map(d=> iv(d));
+      const rest = par.filter(d=> d.type !== 'ammeter' && currentBearing(d)).map(d=> iv(d));
       if(rest.length && rest.every(v=> v != null)) return rest.reduce((a,b)=>a+b, 0);
     } else if(dryAmm){
-      // 本元件是支路：干路 − 其余支路
+      // 本元件是支路：干路 − 其余支路（电压表支路电流≈0，不参与减法）
       const gt = iv(dryAmm);
-      const rest = par.filter(d=> d.id !== dryAmm.id).map(d=> iv(d));
+      const rest = par.filter(d=> d.id !== dryAmm.id && currentBearing(d)).map(d=> iv(d));
       if(gt != null && rest.length && rest.every(v=> v != null)){
         const r = gt - rest.reduce((a,b)=>a+b,0);
         if(r > 1e-6) return r;
@@ -3724,6 +3767,7 @@ function showInfo(id){
       c[k] = v == null ? undefined : v;
       if(v != null && k === 'plimit') HEAT_LIMIT = v;
       if(k === 'ratedU' || k === 'ratedP') c.ratedR = undefined;
+      dirty = true; // 改电压/电阻/额定值/做题答案等实质参数，退出时也要提示保存
       refreshParamFields(card, c);
       towerSig = ''; scheduleDraw();
     });
@@ -3739,6 +3783,7 @@ function showInfo(id){
   card.querySelectorAll('button[data-range]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       c.range = Number(btn.dataset.range);
+      dirty = true;
       towerSig = ''; scheduleDraw();
       showInfo(id);
     });
@@ -3779,6 +3824,7 @@ function showInfo(id){
   const flipBtn = card.querySelector('#batFlipBtn');
   if(flipBtn) flipBtn.addEventListener('click', ()=>{
     c.flip = !c.flip;
+    dirty = true;
     towerSig = ''; scheduleDraw();
     showInfo(id);
   });
@@ -3848,8 +3894,8 @@ function draw(){
   updateStatus();
   updateTools();
   buildTower();
-  // 详情卡片开着的话，跟着最新读数刷新
-  if(infoId){
+  // 详情卡片开着的话，跟着最新读数刷新；拖拽中不逐帧重建（避免滑片拖动时卡片闪烁/抢焦点），松手后再刷新
+  if(infoId && !drag){
     if(getComp(infoId)) showInfo(infoId);
     else { const card = document.getElementById('infoCard'); if(card) card.classList.remove('show'); infoId = null; }
   }
@@ -3949,7 +3995,7 @@ function applyBurns(){
   });
   if(!hot.length) return false;
   const h = hot[0];
-  const names = hot.map(x=>DEF[x.c.type].name).join('、');
+  const nameList = hot.map(x=>DEF[x.c.type].name);
   const n = DEF[h.c.type].name;
   let what = '';
   const lab = (limitOf(h.c) || LIMITS[h.c.type] || {}).label || '承受上限';
@@ -3958,7 +4004,12 @@ function applyBurns(){
   else what = `两端电压过高，超过${lab}`;
   const melted = hot.some(x => x.c.type === 'heatwire');
   const verb = melted ? '已经烧红熔断' : '已经被烧断';
-  burnMsg = `${n}${what}，${verb}（${names}）。先把电压调低、把电阻调大，再点「修复元件」。`;
+  if(hot.length > 1){
+    const others = nameList.slice(1).join('、');
+    burnMsg = `${n}${what}，${verb}；同一回路里的${others}也因电流、电压或功率超限被连带烧断（共 ${nameList.length} 个：${nameList.join('、')}）。先把电压调低、把电阻调大，再点「修复元件」。`;
+  } else {
+    burnMsg = `${n}${what}，${verb}。先把电压调低、把电阻调大，再点「修复元件」。`;
+  }
   igniteFx();
   return true;
 }
@@ -4064,6 +4115,44 @@ function freeSpot(type, x0, y0){
     }
   }
   return [x0, y0];
+}
+
+/* 实时画布几何：窄屏/模式切换后 W、H 可能尚未刷新，直接读 DOM 矩形最可靠 */
+function viewMetrics(){
+  const r = svg.getBoundingClientRect();
+  return { r, k: (view.k || 1), tx: (view.tx || 0), ty: (view.ty || 0) };
+}
+/* 把元件左上角的世界坐标钳制在当前可视画布内（考虑缩放），避免落到元件库下方/画布外 */
+function clampCompToView(type, x, y){
+  const { r, k, tx, ty } = viewMetrics();
+  const [w, h] = sizeXY(type);
+  const pad = 12;
+  let sx = x * k + tx, sy = y * k + ty;
+  const wS = w * k, hS = h * k;
+  if(wS <= r.width - pad * 2){
+    sx = Math.max(pad, Math.min(r.width - pad - wS, sx));
+  } else {
+    sx = pad;
+  }
+  if(hS <= r.height - pad * 2){
+    sy = Math.max(pad, Math.min(r.height - pad - hS, sy));
+  } else {
+    sy = pad;
+  }
+  return [(sx - tx) / k, (sy - ty) / k];
+}
+/* 当前可视区中心对应的元件左上角世界坐标 */
+function visibleCenter(type){
+  const { r, k, tx, ty } = viewMetrics();
+  const [w, h] = sizeXY(type);
+  return [ (r.width / 2 - tx) / k - w / 2, (r.height / 2 - ty) / k - h / 2 ];
+}
+/* 放入后若被避让算法/陈旧尺寸带到可视区外，拉回可见范围 */
+function keepLastInView(type){
+  const c = state.comps[state.comps.length - 1];
+  if(!c) return;
+  const [nx, ny] = clampCompToView(type, c.x, c.y);
+  if(nx !== c.x || ny !== c.y){ c.x = nx; c.y = ny; draw(); }
 }
 
 function removeComp(id){
@@ -4178,6 +4267,12 @@ svg.addEventListener('pointerdown', e=>{
     const tc = document.getElementById('tagCard');
     if(tc) tc.classList.remove('show');
   }
+  // 点画布空白处：收起详情卡（不必每次都去找 ×）
+  if(infoId){
+    infoId = null;
+    const ic = document.getElementById('infoCard');
+    if(ic) ic.classList.remove('show');
+  }
   drag = {kind:'pan', sx:e.clientX, sy:e.clientY, tx0:view.tx, ty0:view.ty};
   svg.classList.add('panning');
   draw();
@@ -4208,7 +4303,7 @@ window.addEventListener('pointermove', e=>{
     if(!c) return;
     c.x = Math.max(-3000, Math.min(3000, p.x - drag.dx));
     c.y = Math.max(-3000, Math.min(3000, p.y - drag.dy));
-    if(Math.hypot(p.x - drag.sx, p.y - drag.sy) > 4) drag.moved = true;
+    if(Math.hypot(p.x - drag.sx, p.y - drag.sy) > 4){ drag.moved = true; dirty = true; }
     scheduleDraw();
   } else if(drag.kind === 'wire'){
     const s = termPos(drag.from);
@@ -4222,6 +4317,7 @@ window.addEventListener('pointermove', e=>{
     c.slide = state.mode === 'real'
       ? Math.max(0, Math.min(1, (lx - 30) / 150))
       : Math.max(0, Math.min(1, (lx - 50) / 60));
+    dirty = true;
     scheduleDraw();
   } else if(drag.kind === 'notemove'){
     const n = getNote(drag.id);
@@ -4251,10 +4347,14 @@ window.addEventListener('pointerup', e=>{
     const tiny = Math.hypot(e.clientX - (drag.sx || 0), e.clientY - (drag.sy || 0)) < 6;
     const [w,h] = state.mode === 'real' ? DEF[drag.type].real : DEF[drag.type].sym;
     if(inside){
-      addComp(drag.type, p.x - w/2, p.y - h/2, true);
+      let wx = p.x - w/2, wy = p.y - h/2;
+      [wx, wy] = clampCompToView(drag.type, wx, wy);
+      addComp(drag.type, wx, wy, true);
+      keepLastInView(drag.type);
     } else if(tiny){
-      const cx = (W/2 - view.tx) / view.k, cy = (H/2 - view.ty) / view.k;
-      addComp(drag.type, cx - w/2, cy - h/2, true);
+      const [cx, cy] = visibleCenter(drag.type);
+      addComp(drag.type, cx, cy, true);
+      keepLastInView(drag.type);
     }
     drag = null;
     return;
@@ -4269,11 +4369,12 @@ window.addEventListener('pointerup', e=>{
       state.pending = null;
     }
     pv.setAttribute('opacity', '0');
+    pv.removeAttribute('d');
   } else if(drag.kind === 'move'){
     if(!drag.moved){
       const c = getComp(drag.id);
-      if(c && (c.type === 'switch' || c.type === 'knife')){ c.open = !c.open; }
-      else if(c && c.type === 'switch2'){ c.throw = c.throw ? 0 : 1; }
+      if(c && (c.type === 'switch' || c.type === 'knife')){ c.open = !c.open; dirty = true; }
+      else if(c && c.type === 'switch2'){ c.throw = c.throw ? 0 : 1; dirty = true; }
       else if(c){ infoId = drag.id; showInfo(drag.id); }
     } else if(state.mode !== 'real'){
       const c = getComp(drag.id);
@@ -4288,6 +4389,14 @@ window.addEventListener('pointerup', e=>{
   }
   drag = null;
   draw();
+});
+/* 触摸被系统打断（来电/滚动等）时，也要清掉未完成的连线预览，避免残留 */
+window.addEventListener('pointercancel', ()=>{
+  if(drag && drag.kind === 'wire'){
+    pv.setAttribute('opacity', '0');
+    pv.removeAttribute('d');
+  }
+  drag = null;
 });
 
 /* ===================== 元件库 ===================== */
