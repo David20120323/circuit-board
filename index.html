@@ -531,6 +531,9 @@
   .home-head p{margin:4px 0 0;font-size:12.5px;color:var(--sub);letter-spacing:.3px}
   .home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;
     margin-top:28px;max-width:880px;flex:none}
+  .home-foot{max-width:880px;margin:22px 0 0;font-size:11.5px;color:#93a0b5;line-height:1.7}
+  .home-foot a{color:#5b7cfa;font-weight:600;text-decoration:none}
+  .home-foot a:hover{text-decoration:underline}
   .home-card{
     position:relative;border:0;text-align:left;font-family:inherit;color:var(--ink);
     background:#fff;border-radius:20px;padding:20px 20px 22px;cursor:pointer;
@@ -841,6 +844,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
       <span class="badge" id="mineBadge">0 个</span>
     </button>
   </div>
+  <div class="home-foot">电路仅保存在当前浏览器（本机）；清除浏览器数据或更换设备后会丢失。<br>如果这些工具帮到了你，可<a href="https://afdian.com/a/DavidLiu" target="_blank" rel="noopener noreferrer">自愿支持作者</a>。</div>
 </div>
 
 <!-- ===== 电磁学画板 ===== -->
