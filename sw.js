@@ -1,5 +1,5 @@
 /* 物理电磁学实验室 Service Worker：外壳离线可用，页面优先走网络保证取到最新版 */
-const CACHE = 'dianlu-board-v3';
+const CACHE = 'dianlu-board-v4';
 const ASSETS = [
   './',
   './index.html',
