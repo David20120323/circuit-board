@@ -627,6 +627,7 @@
   .back-btn{
     border:0;background:#fff;color:#3857d6;font-family:inherit;font-size:13px;font-weight:700;
     padding:8px 14px;border-radius:11px;cursor:pointer;box-shadow:0 6px 16px rgba(30,39,64,.08);
+    white-space:nowrap;flex:none;
   }
   .back-btn:hover{background:#f4f7ff}
   .screen-head .sh-icon{width:38px;height:38px;border-radius:12px;flex:none;
@@ -828,7 +829,20 @@
   .em-tools button:disabled{opacity:.4;cursor:not-allowed}
   .em-hint{position:absolute;left:14px;bottom:12px;font-size:11.5px;color:#93a1bb;
     background:rgba(255,255,255,.92);padding:6px 11px;border-radius:9px;pointer-events:none;
-    box-shadow:0 4px 12px rgba(30,39,64,.06)}
+    box-shadow:0 4px 12px rgba(30,39,64,.06);max-width:calc(100% - 28px);line-height:1.6}
+  .em-volt{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;
+    color:#5a6a8c;background:#f0f3fa;border-radius:10px;padding:5px 9px;cursor:default;white-space:nowrap}
+  .em-volt select{font-family:inherit;font-size:12.5px;font-weight:700;color:#25324b;
+    border:1px solid #dbe3f5;border-radius:8px;background:#fff;padding:3px 4px;outline:none;cursor:pointer}
+  .em-volt select:disabled{cursor:not-allowed;opacity:.55}
+  .theory-modal{width:min(680px,96vw);max-height:88vh;overflow:auto}
+  .theory-modal h4{display:flex;align-items:center;justify-content:space-between}
+  .theory-body section{margin:13px 0}
+  .theory-body h5{margin:0 0 6px;font-size:13.5px;color:#2f4fc4}
+  .theory-body p{margin:6px 0;font-size:12.8px;line-height:1.78;color:#46536e}
+  .theory-body b{color:#1f2a44}
+  .theory-ref{font-size:11.5px;color:#93a1bb;line-height:1.7;border-top:1px dashed #e2e9f6;
+    padding-top:10px;margin-top:14px}
 
   /* ===== 顶栏「更多」菜单 ===== */
   .more{position:relative}
@@ -1041,10 +1055,21 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     </div>
     <div>
       <h2>电磁学画板</h2>
-      <p class="sub">放置磁体、通电线圈与相关器件，观察小磁针在磁场中的指向</p>
+      <p class="sub">放置磁体、通电螺线管、电池与大头针，观察磁场叠加、磁针指向与磁化吸引</p>
     </div>
     <div class="em-tools">
       <button id="emDemo" type="button">示例电路</button>
+      <button id="emTheory" type="button" title="磁场叠加、螺线管磁性与大头针磁化的原理">原理</button>
+      <label class="em-volt" title="选中电池组后调节电压：电压越大，电流越大，螺线管磁性越强">电压
+        <select id="emVolt" disabled>
+          <option value="1.5">1.5</option>
+          <option value="3" selected>3.0</option>
+          <option value="4.5">4.5</option>
+          <option value="6">6.0</option>
+          <option value="9">9.0</option>
+          <option value="12">12.0</option>
+        </select>V
+      </label>
       <button id="emReset" type="button" title="将画布平移回原位并恢复 100% 缩放">复位视图</button>
       <button id="emFlip" type="button" title="对调所选磁体 / 线圈的 N、S 极，或电池组正负极">换极性</button>
       <button id="emRot" type="button" title="将所选元件旋转 90°">旋转 90°</button>
@@ -1057,7 +1082,7 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     <aside class="em-lib" id="emLib"></aside>
     <div class="em-stage" id="emStage">
       <svg id="emSvg"></svg>
-      <div class="em-hint" id="emHint">从左侧拖入或单击元件放置 · 拖动空白处平移画布 · 滚轮缩放 · 单击开关通断</div>
+      <div class="em-hint" id="emHint">拖入/单击放置 · 空白拖动平移 · 滚轮缩放 · 单击开关通断 · 选中电池可调电压 · 大头针靠近磁体自动吸起，断电后脱落</div>
     </div>
   </div>
 </div>
@@ -1151,6 +1176,35 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
     <div class="chk-list" id="chkList"></div>
     <div class="foot">
       <button type="button" class="ok" id="chkDone">知道了</button>
+    </div>
+  </div>
+</div>
+<!-- 电磁学原理说明 -->
+<div class="modal-mask" id="emTheoryMask">
+  <div class="modal theory-modal">
+    <h4>电磁学原理
+      <span class="x" id="emTheoryClose" title="关闭" style="cursor:pointer;color:#9aa8c2;font-size:20px;line-height:1;padding:0 4px">×</span>
+    </h4>
+    <div class="theory-body">
+      <section>
+        <h5>1. 两个磁场重合时，小磁针怎么转？</h5>
+        <p>磁场是<b>矢量</b>。每个磁体或电流在某点产生的磁场都有大小和方向，多个磁场按<b>平行四边形定则（矢量叠加）</b>合成一个合磁场。小磁针静止时 N 极指向<b>合磁场</b>的方向。</p>
+        <p>如果两个磁场大小相等、方向相反，合磁场近似为零，磁针就没有确定指向（会停在任意方向或轻微晃动）。本画板中磁针会随周围所有磁体、通电螺线管的磁场实时合成；合磁场很弱时，磁针变灰并提示“合磁场≈0”。</p>
+      </section>
+      <section>
+        <h5>2. 螺线管什么时候有磁性？电压越大越强吗？</h5>
+        <p>螺线管只有在<b>开关闭合、回路导通、有电流通过</b>时才有磁性；断开开关或导线未接好，电流消失，磁性随之消失。铁芯是软铁，断电后剩磁很小，不会“通电一次就一直有磁”。</p>
+        <p>长直螺线管内部磁感应强度约为 <b>B = μ₀nI</b>（n 为单位长度匝数，I 为电流）。电阻不变时由欧姆定律 <b>I = U/R</b>，所以<b>电池电压越大、电流越大，磁性越强</b>；匝数越多、插入铁芯，磁性也越强。画板用估算电流、磁场作用范围和大头针吸附距离来定性表现这些关系。</p>
+      </section>
+      <section>
+        <h5>3. 大头针为什么会被吸起来？</h5>
+        <p>大头针、铁钉属于软铁（铁磁性材料）。靠近磁体时会被<b>磁化</b>：靠近磁体的一端形成异名磁极，于是被吸引；还能首尾相吸连成一串。磁体移开或螺线管断电后，磁化基本消失，大头针就会脱落。</p>
+        <p>操作：从左侧“其他”分类拖入大头针（或铁钉），放到磁体或通电螺线管附近，松手即被吸住；拖动磁体，吸住的大头针会跟着移动；断开开关，螺线管上的大头针会脱落。</p>
+      </section>
+      <p class="theory-ref">依据：初中物理“电与磁”（电磁铁磁性强弱与电流、匝数、铁芯的关系；磁化与软磁材料）、磁场叠加的平行四边形定则，以及 OpenStax《Physics》中 B=μ₀NI/ℓ 与感应磁化的表述。本画板为定性教学模拟，电流按线圈等效电阻估算，未求解复杂混联网络。</p>
+    </div>
+    <div class="foot">
+      <button type="button" class="ok" id="emTheoryOk">知道了</button>
     </div>
   </div>
 </div>
@@ -7253,8 +7307,14 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
     battery:{name:'电池组', w:150, h:66, cat:'电'},
     switch:{name:'开关', w:132, h:70, cat:'电'},
     bulb:{name:'小灯泡', w:112, h:104, cat:'电'},
-    nail:{name:'铁钉', w:160, h:56, cat:'其他'}
+    nail:{name:'铁钉', w:160, h:56, cat:'其他'},
+    pin:{name:'大头针', w:52, h:20, cat:'其他'}
   };
+  /* 软铁磁性材料：靠近磁体时被磁化并被吸引（大头针、铁钉） */
+  const FERROUS = ['pin', 'nail'];
+  /* 螺线管/电磁铁的估算电阻（Ω），用于由 U 推 I；仅作定性/近似演示 */
+  const COIL_R = 10, EM_R = 6;
+  const PIN_REACH = 78;            /* 大头针可被吸起的基础距离（px） */
 
   let seq = 0, comps = [], sel = null, drag = null;
   let wires = [], wseq = 0;          /* 手工连接的导线 */
@@ -7309,24 +7369,71 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
     wires = wires.filter(w => !w.a.startsWith(id + '#') && !w.b.startsWith(id + '#'));
   }
 
-  /* 由电池出发，沿导线做连通性判断：与电池导通的用电器才算接入电路 */
-  const energized = () => {
-    const bat = comps.find(c => c.type === 'battery');
-    if(!bat) return false;
-    if(!comps.filter(c => c.type === 'switch').every(c => c.on)) return false;
+  /* 电池电压（可在工具栏调节），默认 3.0V */
+  function batteryVoltage(){
+    const b = comps.find(c => c.type === 'battery');
+    const v = b ? num(b.voltage) : NaN;
+    return (isFinite(v) && v > 0) ? v : 3;
+  }
+
+  /* 建图：导线 + 闭合开关 + 用电器/线圈内部导通；断开的开关两端不连通 */
+  function emAdj(){
     const adj = {};
-    wires.forEach(w => {
-      (adj[w.a] = adj[w.a] || []).push(w.b);
-      (adj[w.b] = adj[w.b] || []).push(w.a);
+    const add = (a,b)=>{ if(!a || !b || a===b) return;
+      (adj[a]=adj[a]||[]).push(b); (adj[b]=adj[b]||[]).push(a); };
+    wires.forEach(w=>add(w.a,w.b));
+    comps.forEach(c=>{
+      if(c.type==='switch' && c.on===false) return;   // 断开的开关：内部不导通
+      if(['switch','coil','electromagnet','bulb'].includes(c.type)) add(c.id+'#0', c.id+'#1');
     });
-    const seen = new Set(), q = [bat.id + '#0', bat.id + '#1'];
+    return adj;
+  }
+  function reachSet(adj, start){
+    const seen = new Set(), q = [start];
     while(q.length){
-      const r = q.pop(); if(seen.has(r)) continue;
-      seen.add(r); (adj[r] || []).forEach(n => q.push(n));
+      const r = q.pop();
+      if(seen.has(r)) continue;
+      seen.add(r);
+      (adj[r] || []).forEach(n => q.push(n));
     }
-    return comps.some(c => ['coil','electromagnet','bulb'].includes(c.type) &&
-      (seen.has(c.id + '#0') || seen.has(c.id + '#1')));
-  };
+    return seen;
+  }
+  /* 电路分析：是否形成闭合回路；每个线圈/灯泡是否有电流、估算电流与磁力强度。
+     磁力只在“开关闭合且回路导通、有电流”时存在；断电后强度归零。 */
+  let lastInfo = { closed:false, live:new Set(), current:{}, strength:{} };
+  function circuitInfo(){
+    const info = { closed:false, live:new Set(), current:{}, strength:{} };
+    const bat = comps.find(c => c.type === 'battery');
+    if(!bat){ lastInfo = info; return info; }
+    const adj = emAdj();
+    const plus = reachSet(adj, bat.id + '#0');
+    const minus = reachSet(adj, bat.id + '#1');
+    const U = batteryVoltage();
+    comps.forEach(c=>{
+      if(!['coil','electromagnet','bulb'].includes(c.type)) return;
+      const cross = (plus.has(c.id+'#0') && minus.has(c.id+'#1')) ||
+                    (plus.has(c.id+'#1') && minus.has(c.id+'#0'));
+      if(cross){
+        info.live.add(c.id);
+        const R = c.type === 'electromagnet' ? EM_R : COIL_R;
+        const I = U / R;
+        info.current[c.id] = I;
+        /* B=μ0nI：电流越大磁场越强；电磁铁有铁芯，磁性显著增强（定性） */
+        let k = Math.max(0.15, Math.min(2.2, I / 0.3));
+        if(c.type === 'electromagnet') k *= 1.5;
+        info.strength[c.id] = k;
+      }
+    });
+    info.closed = info.live.size > 0;
+    lastInfo = info;
+    return info;
+  }
+  function isLive(c){ return !!lastInfo.live.has(c.id); }
+  function coilCurrent(c){ return lastInfo.current[c.id] || 0; }
+  function coilStrength(c){ return lastInfo.strength[c.id] || 0; }
+
+  /* 兼容旧调用：是否有通电用电器 */
+  const energized = () => circuitInfo().closed;
 
   /* 电池正负极方向：螺线管 / 电磁铁的磁极由电流方向（电池极性）自动决定 */
   const batteryFlip = () => { const b = comps.find(c => c.type === 'battery'); return b ? !!b.flip : false; };
@@ -7386,7 +7493,10 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
           <text x="${w-28}" y="31" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="ui-sans-serif,system-ui">${!el.flip?'S':'N'}</text>`;
       }
       case 'compass': {
-        const c = w/2, tgt = needleAngle(el);
+        const c = w/2;
+        const net = needleNet(el);
+        const weak = !net;
+        const tgt = net ? net.ang : -90;
         if(needleCur[el.id] == null) needleCur[el.id] = tgt;
         const ang = needleCur[el.id];
         return `<circle cx="${c}" cy="${c}" r="34" fill="#fdfefe" stroke="${LINE}" stroke-width="2"/>
@@ -7394,29 +7504,36 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
           <text x="${c}" y="14" text-anchor="middle" font-size="10" fill="#9aa8c2" font-family="ui-sans-serif,system-ui">N</text>
           <g data-needle="${el.id}" transform="rotate(${ang.toFixed(1)} ${c} ${c})">
             <path d="M${c-27} ${c} L${c} ${c-7} L${c} ${c+7} Z" fill="#b9c6dc"/>
-            <path d="M${c+27} ${c} L${c} ${c-7} L${c} ${c+7} Z" fill="${N_C}"/>
+            <path d="M${c+27} ${c} L${c} ${c-7} L${c} ${c+7} Z" fill="${weak?'#b9c6dc':N_C}"/>
             <circle cx="${c}" cy="${c}" r="3.4" fill="${INK}"/>
-          </g>`;
+          </g>
+          ${weak?`<text x="${c}" y="75" text-anchor="middle" font-size="8.5" fill="#9aa8c2" font-family="ui-sans-serif,system-ui">合磁场≈0</text>`:''}`;
       }
       case 'coil':
       case 'electromagnet': {
         const core = el.type === 'electromagnet';
+        const live = isLive(el);
+        const I = coilCurrent(el);
+        const wireC = live ? '#d9873f' : '#c3ccd9';
         const n = 9, x0 = 26, x1 = w-26, step = (x1-x0)/(n-1);
         let loops = '';
         for(let i=0;i<n;i++){
           const x = x0 + i*step;
-          loops += `<ellipse cx="${x.toFixed(1)}" cy="${h/2}" rx="9" ry="${h/2-16}" fill="none" stroke="#d9873f" stroke-width="4.5"/>`;
+          loops += `<ellipse cx="${x.toFixed(1)}" cy="${h/2}" rx="9" ry="${h/2-16}" fill="none" stroke="${wireC}" stroke-width="4.5"/>`;
         }
         const nLeft = !batteryFlip();
+        const poleC = live ? null : '#b6c2d6';
         return `<rect x="${x0-14}" y="${h/2-13}" width="${x1-x0+28}" height="26" rx="6"
-                  fill="${core ? '#b9c6dc' : '#f3f6fc'}" stroke="${LINE}" stroke-width="${core?2:1.4}"/>
+                  fill="${live ? (core ? '#b9c6dc' : '#f3f6fc') : '#eef1f7'}" stroke="${LINE}" stroke-width="${core?2:1.4}"/>
           ${loops}
-          <line x1="${x0-20}" y1="${h/2}" x2="${x0-6}" y2="${h/2}" stroke="#d9873f" stroke-width="4.5"/>
-          <line x1="${x1+6}" y1="${h/2}" x2="${x1+20}" y2="${h/2}" stroke="#d9873f" stroke-width="4.5"/>
+          <line x1="${x0-20}" y1="${h/2}" x2="${x0-6}" y2="${h/2}" stroke="${wireC}" stroke-width="4.5"/>
+          <line x1="${x1+6}" y1="${h/2}" x2="${x1+20}" y2="${h/2}" stroke="${wireC}" stroke-width="4.5"/>
+          <text x="${w/2}" y="13" text-anchor="middle" font-size="10.5" font-weight="700"
+                fill="${live?'#b45309':'#9aa8c2'}" font-family="ui-sans-serif,system-ui">${live ? ('I≈'+I.toFixed(2)+'A') : '未通电 · 无磁性'}</text>
           <text x="${nLeft?8:w-8}" y="${h/2+6}" text-anchor="${nLeft?'start':'end'}" font-size="17" font-weight="700"
-                fill="${nLeft?N_C:S_C}" font-family="ui-sans-serif,system-ui">${nLeft?'N':'S'}</text>
+                fill="${poleC || (nLeft?N_C:S_C)}" font-family="ui-sans-serif,system-ui">${nLeft?'N':'S'}</text>
           <text x="${nLeft?w-8:8}" y="${h/2+6}" text-anchor="${nLeft?'end':'start'}" font-size="17" font-weight="700"
-                fill="${nLeft?S_C:N_C}" font-family="ui-sans-serif,system-ui">${nLeft?'S':'N'}</text>`;
+                fill="${poleC || (nLeft?S_C:N_C)}" font-family="ui-sans-serif,system-ui">${nLeft?'S':'N'}</text>`;
       }
       case 'wire':
         return `<line x1="6" y1="${h-16}" x2="${w-6}" y2="${h-16}" stroke="#d9873f" stroke-width="5" stroke-linecap="round"/>
@@ -7424,13 +7541,14 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
           <text x="10" y="${h-30}" font-size="12" fill="#8b9bb8" font-family="ui-sans-serif,system-ui">电流 I</text>`;
       case 'battery': {
         const flip = !!el.flip;
+        const bv = (isFinite(num(el.voltage)) && num(el.voltage) > 0) ? num(el.voltage) : 3;
         const lBlock = flip ? '#39415c' : '#ef4b4b';
         const rBlock = flip ? '#ef4b4b' : '#39415c';
         const lSign = flip ? '−' : '+';
         const rSign = flip ? '+' : '−';
         return `<rect x="2" y="6" width="${w-4}" height="${h-12}" rx="10" fill="#262f45" stroke="#151c2e" stroke-width="2"/>
           <rect x="16" y="13" width="${w-32}" height="6" rx="3" fill="#ff6b6b" opacity=".9"/>
-          <text x="${w/2}" y="${h/2+2}" text-anchor="middle" font-size="15" font-weight="700" fill="#e8eeff" letter-spacing="1">3.0V</text>
+          <text x="${w/2}" y="${h/2+2}" text-anchor="middle" font-size="15" font-weight="700" fill="#e8eeff" letter-spacing="1">${bv.toFixed(1)}V</text>
           <rect x="16" y="${h-24}" width="15" height="16" rx="4" fill="${lBlock}" stroke="#a72b2b" stroke-width="1.2"/>
           <rect x="${w-31}" y="${h-24}" width="15" height="16" rx="4" fill="${rBlock}" stroke="#151c2e" stroke-width="1.2"/>
           <text x="23.5" y="${h-11}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${lSign}</text>
@@ -7446,7 +7564,7 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
                 stroke="${el.on ? '#22a06b' : '#8b9bb8'}" stroke-width="5" stroke-linecap="round"/>
           <text x="${w/2}" y="${h-4}" text-anchor="middle" font-size="11" fill="#9aa8c2" font-family="ui-sans-serif,system-ui">${el.on?'闭合':'断开'}</text>`;
       case 'bulb': {
-        const on = energized();
+        const on = isLive(el);
         const glass = on ? '#fff0b0' : '#eef1f6';
         const fil = on ? '#ff9d2e' : '#a8863f';
         const stroke = on ? '#f7b733' : '#cfd7e8';
@@ -7465,6 +7583,12 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
         return `<rect x="26" y="${h/2-8}" width="${w-58}" height="16" rx="4" fill="#c3ccd9" stroke="#aab6c8"/>
           <ellipse cx="26" cy="${h/2}" rx="9" ry="16" fill="#cfd7e2" stroke="#aab6c8"/>
           <path d="M${w-32} ${h/2-8} L${w-8} ${h/2} L${w-32} ${h/2+8} Z" fill="#cfd7e2" stroke="#aab6c8"/>`;
+      case 'pin': {
+        const stuck = !!el.att;
+        return `<circle cx="11" cy="${h/2}" r="6.2" fill="${stuck?'#9db4e8':'#d7deea'}" stroke="${stuck?'#5b7cfa':'#9fb0c9'}" stroke-width="1.6"/>
+          <line x1="16" y1="${h/2}" x2="${w-12}" y2="${h/2}" stroke="${stuck?'#8fa6d6':'#aebccd'}" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M${w-12} ${h/2-3.2} L${w-2} ${h/2} L${w-12} ${h/2+3.2} Z" fill="${stuck?'#8fa6d6':'#aebccd'}"/>`;
+      }
     }
     return '';
   }
@@ -7480,38 +7604,93 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
       n = !el.flip ? [28, 22] : [w-28, 22];
       s = !el.flip ? [w-28, 22] : [28, 22];
     } else {
-      /* 螺线管 / 电磁铁：磁极跟随电池极性（电流方向） */
+      /* 螺线管 / 电磁铁：磁极跟随电池极性（电流方向）；断电时不产生磁场 */
       const nL = !batteryFlip();
       n = nL ? [10, h/2] : [w-10, h/2];
       s = nL ? [w-10, h/2] : [10, h/2];
     }
-    return { n:[el.x+n[0], el.y+n[1]], s:[el.x+s[0], el.y+s[1]] };
+    const rn = emRotPoint(el, n), rs = emRotPoint(el, s);
+    return { n:[el.x+rn[0], el.y+rn[1]], s:[el.x+rs[0], el.y+rs[1]] };
   }
-  function sources(){
-    const on = energized();
+  function polePos(c, side){ const p = poles(c); return side === 'n' ? p.n : p.s; }
+  /* 有效磁场源：永磁体恒在；螺线管/电磁铁仅在有电流时在，强度随电压/电流 */
+  function activeSources(){
     return comps.filter(c =>
       c.type === 'barmagnet' || c.type === 'hmagnet' ||
-      ((c.type === 'coil' || c.type === 'electromagnet') && on)
-    ).map(c => ({ c, ...poles(c) }));
+      ((c.type === 'coil' || c.type === 'electromagnet') && isLive(c))
+    ).map(c => ({ c, ...poles(c),
+      strength: (c.type === 'coil' || c.type === 'electromagnet') ? coilStrength(c) : 1 }));
+  }
+  function sources(){ return activeSources(); }
+  /* 大头针可被吸引的磁极锚点（距离随磁力增强而增大） */
+  function magnetAnchors(){
+    const out = [];
+    activeSources().forEach(s=>{
+      const reach = PIN_REACH + 26 * s.strength;
+      out.push({ x:s.n[0], y:s.n[1], src:s.c.id, side:'n', strength:s.strength, reach });
+      out.push({ x:s.s[0], y:s.s[1], src:s.c.id, side:'s', strength:s.strength, reach });
+    });
+    return out;
   }
   /* 磁场有限作用半径：超出该距离的磁体不影响磁针，边缘平滑衰减到 0，避免跨画板互相干扰 */
   const FIELD_REACH = 190;
-  function needleAngle(el){
+  /* 小磁针处的合磁场（矢量叠加）。多个磁场方向相反、大小相近时合磁场≈0，磁针无确定指向。 */
+  function needleNet(el){
     const cx = el.x + T.compass.w/2, cy = el.y + T.compass.h/2;
-    let vx = 0, vy = 0;
-    sources().forEach(s=>{
+    let vx = 0, vy = 0, total = 0;
+    activeSources().forEach(s=>{
       [[s.n, 1], [s.s, -1]].forEach(([p, sign])=>{
         const dx = cx - p[0], dy = cy - p[1];
         const d = Math.hypot(dx, dy) || 1;
         if(d > FIELD_REACH) return;
         const fall = Math.pow(1 - d / FIELD_REACH, 2);
-        const wgt = fall / (d * d + 600);
+        const wgt = fall / (d * d + 600) * s.strength;
         vx += sign * dx / d * wgt;
         vy += sign * dy / d * wgt;
+        total += wgt;
       });
     });
-    if(!sources().length || Math.hypot(vx, vy) < 1e-12) return -90;
-    return Math.atan2(vy, vx) * 180 / Math.PI;
+    if(total === 0) return null;
+    const mag = Math.hypot(vx, vy);
+    if(mag < 0.12 * total) return null;   // 近似抵消：合磁场很弱，指向不确定
+    return { x:vx, y:vy, mag, ang: Math.atan2(vy, vx) * 180 / Math.PI };
+  }
+  function needleAngle(el){ const n = needleNet(el); return n ? n.ang : -90; }
+
+  /* ---------- 大头针 / 铁钉：靠近有磁的磁极被磁化并吸住 ---------- */
+  function pinCenter(c){ return { x:c.x + T[c.type].w/2, y:c.y + T[c.type].h/2 }; }
+  function reconcilePins(){
+    const anchors = magnetAnchors();
+    comps.forEach(c=>{
+      if(!FERROUS.includes(c.type)) return;
+      if(drag && drag.id === c.id) return;   // 正在拖动的针不自动吸附
+      if(c.att){
+        const src = E(c.att.src);
+        const poweredCoil = src && (src.type==='coil' || src.type==='electromagnet') && isLive(src);
+        if(!src || ((src.type==='coil' || src.type==='electromagnet') && !poweredCoil)){
+          c.att = null;   // 磁源删除或螺线管断电：软铁磁化消失，针脱落
+          return;
+        }
+        const p = polePos(src, c.att.side);
+        c.x = p[0] + c.att.ox - T[c.type].w/2;
+        c.y = p[1] + c.att.oy - T[c.type].h/2;
+        return;
+      }
+      const pc = pinCenter(c);
+      let best = null, bd = Infinity;
+      anchors.forEach(a=>{
+        const d = Math.hypot(pc.x-a.x, pc.y-a.y);
+        if(d < a.reach && d < bd){ bd = d; best = a; }
+      });
+      if(best){
+        let ox = pc.x - best.x, oy = pc.y - best.y;
+        const len = Math.hypot(ox, oy) || 1, contact = 16;
+        ox = ox/len*contact; oy = oy/len*contact;
+        c.att = { src:best.src, side:best.side, ox, oy };
+        c.x = best.x + ox - T[c.type].w/2;
+        c.y = best.y + oy - T[c.type].h/2;
+      }
+    });
   }
 
   /* ---------- 磁感线（背景层） ---------- */
@@ -7614,6 +7793,8 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
   /* ---------- 渲染 ---------- */
   function render(){
     if(screen.hidden) return;
+    circuitInfo();
+    reconcilePins();
     let inner = `<g opacity=".95">${fieldSvg()}</g>`;
     inner += `<g>${emWireSvg()}</g>`;
     comps.forEach(el=>{
@@ -7695,6 +7876,16 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
     if(delBtn) delBtn.disabled = !sel;
     const rotBtnSync = document.getElementById('emRot');
     if(rotBtnSync) rotBtnSync.disabled = !sel;
+    const voltSel = document.getElementById('emVolt');
+    if(voltSel){
+      const b = sel ? E(sel) : null;
+      const isBat = b && b.type === 'battery';
+      voltSel.disabled = !isBat;
+      if(isBat){
+        const v = num(b.voltage);
+        voltSel.value = String(isFinite(v) && v > 0 ? v : 3);
+      }
+    }
   }
 
   /* 小磁针指向缓动：每帧朝目标角度逼近，最短路径转向，避免瞬间跳变 180° */
@@ -7743,6 +7934,7 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
       const el = E(g.dataset.eid);
       if(!el) return;
       sel = el.id;
+      if(FERROUS.includes(el.type)) el.att = null;   // 抓起大头针/铁钉：先脱离磁体
       const p = pos(e);
       drag = { kind:'move', id: el.id, dx: p.x - el.x, dy: p.y - el.y, moved:false, sx:p.x, sy:p.y };
       try{ svg.setPointerCapture(e.pointerId); }catch(err){}
@@ -7854,7 +8046,8 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
     const p = at || freeSpot(type);
     comps.push({
       id: 'e' + (++seq), type, x: p.x, y: p.y,
-      flip: 0, on: type === 'switch' ? false : true, rot: 0
+      flip: 0, on: type === 'switch' ? false : true, rot: 0,
+      voltage: type === 'battery' ? 3 : undefined
     });
     sel = comps[comps.length - 1].id;
     render();
@@ -7950,6 +8143,9 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
     put('battery', 430, 236);
     put('switch', 646, 248, { on: true });
     put('compass', 700, 92);
+    put('pin', 398, 146);
+    put('pin', 392, 168);
+    put('pin', 408, 188);
     put('nail', 470, 372);
     const bat = comps.find(c => c.type === 'battery');
     const sw = comps.find(c => c.type === 'switch');
@@ -8000,6 +8196,24 @@ document.getElementById('libBtn').addEventListener('click', ()=>{
   if(resetBtn) resetBtn.addEventListener('click', ()=>{
     vx = 0; vy = 0; vk = 1; render();
   });
+  /* 电池电压：选中电池组后用下拉调节，电压越大电流越大、螺线管磁性越强 */
+  const voltSel = document.getElementById('emVolt');
+  if(voltSel) voltSel.addEventListener('change', ()=>{
+    const b = sel ? E(sel) : null;
+    if(!b || b.type !== 'battery') return;
+    b.voltage = +voltSel.value;
+    render();
+  });
+  /* 原理说明弹窗 */
+  const theoryMask = document.getElementById('emTheoryMask');
+  const theoryBtn = document.getElementById('emTheory');
+  const theoryClose = document.getElementById('emTheoryClose');
+  const closeTheory = ()=>{ if(theoryMask) theoryMask.classList.remove('show'); };
+  if(theoryBtn) theoryBtn.addEventListener('click', ()=>{ if(theoryMask) theoryMask.classList.add('show'); });
+  if(theoryClose) theoryClose.addEventListener('click', closeTheory);
+  const theoryOk = document.getElementById('emTheoryOk');
+  if(theoryOk) theoryOk.addEventListener('click', closeTheory);
+  if(theoryMask) theoryMask.addEventListener('click', e=>{ if(e.target === theoryMask) closeTheory(); });
 
   /* ---------- 进出 ---------- */
   const goEM = document.getElementById('goEM');
